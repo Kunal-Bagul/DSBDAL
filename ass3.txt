@@ -1,0 +1,81 @@
+***Part A***
+
+import pandas as pd
+import numpy as np
+
+#import dataset
+df = pd.read_csv("nba.csv")
+df
+
+df.isnull().sum()
+
+df.dtypes
+
+
+df['Salary'] = df['Salary'].fillna(df['Salary'].mean())
+
+
+df['College'] = df['College'].fillna(df['College'].mode()[0])
+
+df.isnull().sum()
+
+
+# Define age bins and labels
+bins = [17, 30, 50, 100]
+labels = ["Young", "Adult", "Older Adult"]
+
+# Create Age_Group using binning
+df["Age_Group"] = pd.cut(df['Age'], bins=bins, labels=labels)
+
+#Group salary by age group and calculate statistics
+Salary_stats = df.groupby('Age_Group', observed=False)['Salary'].agg(
+    Mean='mean',
+    Median='median',
+    Minimum='min',
+    Maximum='max',
+    Std_Dev='std'
+)
+
+
+#Display results
+print("\nSalary Statistics by Age Group:\n")
+print(Salary_stats)
+
+
+df.groupby('Age_Group', observed=False).describe().T
+
+
+Young_list = df[df['Age_Group'] == 'Young']['Salary'].tolist()
+Adult_list = df[df['Age_Group'] == 'Adult']['Salary'].tolist()
+Older_Adult_list = df[df['Age_Group'] == 'Older Adult']['Salary'].tolist()
+
+print("Young:",Young_list[:])
+print("Adult:",Adult_list[:])
+print("Older_Adult:",Older_Adult_list[:])
+
+
+## Part B
+
+
+import pandas as pd 
+import numpy as np
+df = pd.read_csv("Iris.csv")
+df
+
+def stats(name,data):
+    print("Statistics for",name)
+    data = data.select_dtypes(include='number')
+    print("\nMean:",data.mean())
+    print("\nStandard Deviation:",data.std())
+    print("\nPercentile",data.quantile([0.25,0.50,0.75]))
+
+
+df['Species'].unique()
+
+setosa = df[df['Species'] == 'Iris-setosa']
+versicolor = df[df['Species'] == 'Iris-versicolor']
+virginica = df[df['Species'] == 'Iris-virginica']
+
+stats("Iris-setosa",setosa)
+stats("Iris-versicolor",versicolor)
+stats("Iris-virginica",virginica)

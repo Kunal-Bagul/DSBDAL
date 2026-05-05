@@ -1,0 +1,100 @@
+# Install the Natural Language Toolkit library
+!pip install nltk
+
+import nltk
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+from nltk.stem import PorterStemmer, WordNetLemmatizer
+from nltk import pos_tag
+from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer
+import math
+
+# --- 1. Resource Downloading ---
+# Download necessary NLTK data packages for tokenization, POS tagging, and lemmatization
+nltk.download('punkt')
+nltk.download('punkt_tab')
+nltk.download('averaged_perceptron_tagger')
+nltk.download('averaged_perceptron_tagger_eng')
+nltk.download('wordnet')
+nltk.download('stopwords')
+
+# Define the input text for analysis
+document = """Text analytics is the process of analyzing textual data 
+to extract useful information. It involves preprocessing steps like 
+tokenization, stopword removal, stemming, and lemmatization."""
+
+# --- 2. Tokenization ---
+# Breaking the text into individual units (words and punctuation)
+tokens = word_tokenize(document)
+print("Tokens:\n", tokens)
+
+# --- 3. Part-of-Speech (POS) Tagging ---
+# Identifying the grammatical category (noun, verb, adjective, etc.) for each token
+postag = pos_tag(tokens)
+print("Pos tag:\n", postag)
+
+# --- 4. Stopword Removal ---
+# Removing common words (like 'is', 'the', 'to') that carry little meaningful information
+stop_words = set(stopwords.words('english'))
+filtered_tokens = [word for word in tokens if word.lower() not in stop_words]
+print("Filtered Tokens (No Stopwords):\n", filtered_tokens)
+
+# --- 5. Stemming ---
+# Reducing words to their base or root form by chopping off suffixes (e.g., 'analyzing' -> 'analy')
+stemming = PorterStemmer()
+stemmed_words = [stemming.stem(word) for word in filtered_tokens]
+print("Stemmed Words:\n", stemmed_words)
+
+# --- 6. Lemmatization ---
+# Reducing words to their meaningful base form (lemma) using a dictionary (e.g., 'analyzing' -> 'analyze')
+lm = WordNetLemmatizer()
+lemmatized_words = [lm.lemmatize(word) for word in filtered_tokens]
+print("Lemmatized Words:\n", lemmatized_words)
+
+# --- 7. Manual Term Frequency (TF) Calculation ---
+# Calculating the frequency of each word relative to the total number of words in the document
+tf = {}
+total_words = len(filtered_tokens)
+for word in filtered_tokens:
+    tf[word] = tf.get(word, 0) + 1
+for word in tf:
+    tf[word] = tf[word] / total_words
+print("Term Frequency (TF):\n", tf)
+
+# --- 8. Manual Inverse Document Frequency (IDF) Calculation ---
+# Measuring how important a term is across a collection (corpus) of documents
+idf = {}
+corpus = [
+    document,
+    "Text data is growing rapidly in the world.",
+    "Data analysis and text mining are important fields."
+]
+
+N = len(corpus)
+all_words = set()
+for doc in corpus:
+    words = word_tokenize(doc)
+    all_words.update(words)
+
+for word in all_words:
+    doc_count = 0
+    for doc in corpus:
+        if word in doc:
+            doc_count += 1
+    # Note: Log of (Total Docs / Number of Docs containing the word)
+    idf[word] = math.log(N / (1 + doc_count))
+print("Inverse Document Frequency (IDF):\n", idf)
+
+# --- 9. Automated TF-IDF using Scikit-Learn ---
+# Using TfidfVectorizer to automatically compute the feature matrix for the entire corpus
+vectorizer = TfidfVectorizer()
+tfidf_matrix = vectorizer.fit_transform(corpus)
+
+# Output the numerical matrix (weights) and the feature names (words)
+print("TF-IDF Matrix:\n", tfidf_matrix.toarray())
+print("Feature Names:\n", vectorizer.get_feature_names_out())
+
+# Map the scores back to the words for the first document in the corpus
+scores = tfidf_matrix.toarray()[0] 
+for word, score in zip(vectorizer.get_feature_names_out(), scores):
+    print(f"{word} : {score}")

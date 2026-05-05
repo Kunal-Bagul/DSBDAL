@@ -1,0 +1,92 @@
+import pandas as pd 
+import numpy as np
+import seaborn as sns 
+import matplotlib.pyplot as plt 
+
+# --- 1. Data Loading and Initial Cleaning ---
+df = pd.read_csv('BostonHousing.csv')
+df.head()
+
+# Identify missing values in the dataset
+df.isnull().sum()
+
+# Handle missing values in the 'rm' (average number of rooms) column using the mean
+df['rm'] = df['rm'].fillna(df['rm'].mean())
+
+# Verify that all nulls are cleared
+df.isnull().sum()
+
+# --- 2. Outlier Detection and Treatment ---
+# Visualize outliers across all features using a boxplot
+plt.figure(figsize =(15,10))
+sns.boxplot(data =df)
+plt.title("Boxplot for the outlier Detection")
+plt.show()
+
+# Apply the IQR (Interquartile Range) method to treat outliers
+for col in df.columns:
+    q1 = df[col].quantile(0.25)
+    q3 = df[col].quantile(0.75)
+    iqr = q3 - q1
+    low = q1 - 1.5 * iqr
+    up = q3 + 1.5 * iqr
+    # 'Clip' the data: replace values outside the bounds with the upper/lower limit
+    df[col] = df[col].clip(lower = low, upper = up)
+
+# Re-visualize to confirm outliers have been capped/treated
+plt.figure(figsize=(15,10))
+sns.boxplot(data=df)
+plt.title("Boxplot for the Outlier Detection")
+plt.show()
+
+# --- 3. Feature Selection and Data Splitting ---
+# Separate the independent variables (X) from the target price variable (y - medv)
+X = df.drop('medv', axis=1)
+y = df['medv']
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.preprocessing import StandardScaler
+
+# Split the dataset: 80% for training the model, 20% for testing its accuracy
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# --- 4. Feature Scaling ---
+# Standardize features so they have a mean of 0 and a variance of 1 (helps regression converge)
+Scaler = StandardScaler()
+X_train = Scaler.fit_transform(X_train)
+X_test = Scaler.transform(X_test)
+
+# --- 5. Model Building and Training ---
+# Initialize the Linear Regression algorithm
+model = LinearRegression()
+
+# Train the model by finding the best-fit line through the training data
+model.fit(X_train, y_train)
+
+# --- 6. Prediction and Evaluation ---
+# Use the trained model to predict house prices for the unseen test data
+y_pred = model.predict(X_test)
+
+# Evaluation metrics to quantify error
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+
+print("Mean Squared Error (MSE):", mse)
+print("R2 Score (Model Accuracy):", r2)
+
+# --- 7. Visualization of Results ---
+# Scatter plot to see how close the predicted values are to the actual values
+plt.scatter(y_test, y_pred)
+plt.xlabel("Actual Prices")
+plt.ylabel("Predicted Prices")
+plt.title("Actual vs Predicted House Prices")
+plt.show()
+
+# --- 8. Real-time Prediction ---
+# Test the model with a single custom sample record
+sample = np.array([[0.00632, 18.0, 2.31, 0, 0.538, 6.575, 65.2, 4.0900, 1, 296, 15.3, 396.90, 4.98]])
+# Important: Scale the new sample using the same scaler used for training
+sample_scaled = Scaler.transform(sample)
+print("Predicted Price for sample:", model.predict(sample_scaled)[0])

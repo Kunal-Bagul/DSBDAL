@@ -1,0 +1,95 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import confusion_matrix
+from sklearn.naive_bayes import GaussianNB
+
+# --- 1. Data Loading and Inspection ---
+df = pd.read_csv("Iris.csv")
+df.head()
+
+# Verify if the dataset requires cleaning
+df.isnull().sum()
+
+# --- 2. Outlier Visualization ---
+# Checking distributions for each physical measurement of the flowers
+sns.boxplot(data=df, y='SepalLengthCm')
+plt.show()
+
+sns.boxplot(data=df, y='SepalWidthCm')
+plt.show()
+
+sns.boxplot(data=df, y='PetalLengthCm')
+plt.show()
+
+sns.boxplot(data=df, y='PetalWidthCm')
+plt.show()
+
+# --- 3. Outlier Treatment ---
+# Applying IQR clipping specifically to SepalWidthCm, as it commonly contains outliers in Iris data
+q1 = df['SepalWidthCm'].quantile(0.25)
+q3 = df['SepalWidthCm'].quantile(0.75)
+iqr = q3 - q1
+low = q1 - 1.5 * iqr
+up  = q3 + 1.5 * iqr
+df['SepalWidthCm'] = df['SepalWidthCm'].clip(lower=low, upper=up)
+
+# Confirming outliers are capped
+sns.boxplot(data=df, y='SepalWidthCm')
+plt.show()
+
+# --- 4. Data Preparation and Splitting ---
+# X includes all measurement features; y is the categorical target (Species)
+X = df.drop('Species', axis=1).values
+y = df['Species'].values
+
+# Split into 80% Training and 20% Testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# --- 5. Naive Bayes Model Training ---
+# GaussianNB assumes that the continuous features follow a normal (Gaussian) distribution
+model = GaussianNB()
+model.fit(X_train, y_train)
+
+# --- 6. Prediction and Evaluation ---
+y_pred = model.predict(X_test)
+
+# Generate a 3x3 Confusion Matrix (since there are 3 Iris species)
+cm = confusion_matrix(y_test, y_pred)
+print("Confusion Matrix:\n", cm)
+
+# --- 7. Manual Calculation of Multi-class Metrics ---
+# For multi-class, True Positives are found on the diagonal of the matrix
+TP = np.diag(cm)
+# False Positives: Sum of columns minus the diagonal
+FP = np.sum(cm, axis=0) - TP
+# False Negatives: Sum of rows minus the diagonal
+FN = np.sum(cm, axis=1) - TP
+# True Negatives: Total sum minus the sum of the other three components
+TN = np.sum(cm) - (TP + FP + FN)
+
+print(f"TP: {TP}, FP: {FP}, TN: {TN}, FN: {FN}")
+
+# Calculate overall accuracy and mean-averaged precision/recall
+acc = np.sum(TP) / np.sum(cm)
+error = 1 - acc
+precision = np.mean(TP / (TP + FP))
+recall = np.mean(TP / (TP + FN))
+f1_score = 2 * ((precision * recall) / (precision + recall))
+
+print("Accuracy:", acc)
+print("Error Rate:", error)
+print("Precision (Mean):", precision)
+print("Recall (Mean):", recall)
+print("F1-Score:", f1_score)
+
+# --- 8. Predicting a Custom Sample ---
+# Sample format: [Id, SepalLength, SepalWidth, PetalLength, PetalWidth]
+new_sample = np.array([[1, 5.1, 3.5, 1.4, 0.2]])
+
+# Predict the species for the new input
+prediction = model.predict(new_sample)
+print("Predicted Species:", prediction[0])

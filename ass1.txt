@@ -1,0 +1,62 @@
+# Import the pandas library, which is essential for data handling and analysis
+import pandas as pd
+
+# Use read_csv to load the Titanic dataset file into a DataFrame named 'df'
+df = pd.read_csv("dataset taitanic.csv")
+
+# Output the entire DataFrame to the console to see the raw data
+df
+
+# Use the shape attribute to see the total number of rows and columns (Rows, Columns)
+df.shape
+
+# Generate descriptive statistics like mean, standard deviation, and quartiles for numerical data
+df.describe()
+
+# Return and display only the first 5 records of the dataset for a quick preview
+df.head()
+
+# Return and display only the last 5 records of the dataset
+df.tail()
+
+# Create a boolean mask where 'True' indicates a missing (NaN) value and 'False' indicates data exists
+df.isnull()
+
+# Sum the 'True' values from isnull() to see exactly how many missing entries are in each column
+df.isnull().sum()
+
+# Print the data type (int, float, object, etc.) for every column in the DataFrame
+df.dtypes
+
+# Change the 'Pclass' (Passenger Class) column type to 'category' to optimize memory and analysis
+df['Pclass'] = df['Pclass'].astype('category')
+
+# Convert 'Survived' status into a categorical variable
+df['Survived'] = df['Survived'].astype('category')
+
+# Convert 'Embarked' (port of departure) into a categorical variable
+df['Embarked'] = df['Embarked'].astype('category')
+
+# Convert 'Sex' (gender) into a categorical variable
+df['Sex'] = df['Sex'].astype('category')
+
+# Verify that the data types have been successfully updated to 'category'
+df.dtypes
+
+# Delete the 'Cabin' column entirely from the DataFrame because it has too many missing values
+df.drop(columns=['Cabin'], inplace=True)
+
+# Re-check the missing value counts to confirm 'Cabin' is gone and see what remains
+df.isnull().sum()
+
+# Identify the most common port (mode) and use it to fill any blank spaces in the 'Embarked' column
+df['Embarked'] = df['Embarked'].fillna(df['Embarked'].mode()[0])
+
+# Calculate the average age and use it to fill in any missing 'Age' values to keep the data consistent
+df['Age'] = df['Age'].fillna(df['Age'].mean())
+
+# Perform label encoding by replacing string values 'male' and 'female' with numbers 0 and 1
+df['Sex'] = df['Sex'].map({'male': 0, 'female': 1})
+
+# Display the first 5 rows again to confirm the encoding and column changes were applied correctly
+df.head()

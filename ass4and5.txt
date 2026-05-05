@@ -1,0 +1,132 @@
+Part A: Titanic Visualization & Analysis
+
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Load the built-in titanic dataset
+titanic = sns.load_dataset('titanic')
+# View the first 5 rows to understand the structure
+titanic.head()
+
+# Check for missing values in each column
+titanic.isnull().sum()
+
+# Get the dimensions (Rows, Columns) of the dataset
+titanic.shape
+
+# Re-check for missing values
+titanic.isnull().sum()
+
+# --- Count Plot: Overall Survival ---
+plt.figure(figsize=(5,4))
+# Create a count plot for the 'survived' column
+sns.countplot(
+    x="survived",
+    hue="survived",     
+    data=titanic,
+    palette="pastel",
+    legend=False
+)
+plt.title("Survival Count (0 = No, 1 = Yes)")
+plt.show()
+
+# Observation:
+# More passengers did not survive (0) compared to those who survived (1).
+# The number of non-survivors is roughly double the survivors, reflecting the tragedy’s scale.
+
+# --- Count Plot: Survival by Gender ---
+# Use a count plot to compare survival counts categorized by sex
+sns.countplot(x='survived', hue='sex', data=titanic)
+plt.title('Survival Count by Sex')
+plt.show()
+
+# There is a stark difference in survival based on gender. 
+# Female passengers had a significantly higher survival rate, reflecting the "women and children first" policy.
+
+# --- Bar Plot: Survival by Class ---
+# Bar plots show the average (mean) survival probability for each passenger class
+sns.barplot(x='class', y='survived', data=titanic)
+plt.title('Survival Rate by Passenger Class')
+plt.show()
+
+# Social status played a massive role in survival.
+# Passengers in First Class had a much higher probability of surviving compared to those in Third Class.
+
+# --- Box Plot: Age vs Class ---
+# This visualizes the distribution of age within each class and highlights outliers
+sns.boxplot(x='class', y='age', data=titanic)
+plt.title('Age Distribution by class')
+plt.show()
+
+# --- Histogram: Age Distribution ---
+# Plot a histogram with a Kernel Density Estimate (KDE) to see the age spread
+sns.histplot(titanic['age'], kde=True, color='purple')
+plt.title('Distribution of Passenger Age')
+plt.show()
+
+# Most passengers were young adults between the ages of 20 and 40.
+# The small "hump" on the left shows there was also a notable number of children on board.
+
+# --- Heatmap: Correlation Matrix ---
+# Select only numeric columns to calculate the correlation coefficients
+numeric_titanic = titanic.select_dtypes(include=['number'])
+# Plot a heatmap to show how variables like fare and class relate to survival
+sns.heatmap(numeric_titanic.corr(), annot=True, cmap='coolwarm')
+plt.title('Correlation Heatmap')
+plt.show()
+
+# We see a strong negative correlation between pclass and fare (as the class number goes down, the fare goes up). 
+# There is also a notable correlation between fare and survived.
+
+# --- Swarm Plot: Individual Data Points ---
+# This plot shows every individual passenger's age and survival status across classes
+sns.swarmplot(x='pclass', y='age', hue='survived', data=titanic)
+plt.title('Individual Passenger Age and Survival by Class')
+plt.show()
+
+# First-class passengers (pclass=1) show higher survival rates compared to second and third class.
+# Third-class passengers have more non-survivors, especially among adults.
+# Children (lower age values) have relatively higher survival chances, especially in higher classes.
+# Passenger class strongly affects survival, indicating economic and social priority during rescue.
+
+# --- KDE Plot: Age Density ---
+plt.figure(figsize=(8,5))
+# Create a smooth density plot for the age of all passengers
+sns.kdeplot(data=titanic, x="age", fill=True, color="purple")
+plt.title("Age Distribution of Passengers")
+plt.show()
+
+# Most passengers were between ages 20 and 40.
+# There is a noticeable spread of ages including children and elderly passengers.
+# Age distribution has a slight peak around young adults.
+
+
+Part B: Fare Distribution
+
+# --- Histogram of Fare ---
+# Divided into 30 bins to show the concentration of ticket prices
+sns.histplot(x='fare', data=titanic, bins=30, kde=True)
+plt.title("Distribution of Ticket Fare")
+plt.xlabel("Fare")
+plt.ylabel("Number of passenger")
+plt.show()
+
+# Most passengers paid low fares, very few paid high fares
+# Data is right-skewed (positively skewed)
+# Indicates economic class difference among passengers
+
+Assignment 5: Complex Box Plot Analysis
+
+
+# --- Box Plot: Age, Gender, and Survival ---
+# This visualizes how age and gender combined influenced the chance of survival
+sns.boxplot(data=titanic, x='sex', y='age', hue='survived')
+plt.title('Age Distribution by Gender and Survival Status')
+plt.xlabel('Sex')
+plt.ylabel('Age')
+plt.show()
+
+# Younger Males Prioritized: The lower median age for male survivors suggests younger men were more likely to be saved.
+# High Risk for Older Men: Significant outliers indicate that most men over 60 did not survive.
+# Broad Female Survival: Survival for women was consistently high across all age groups, with survivors often being older on average than non-survivors.
+# "Children First" Policy: Low whiskers in both survivor groups confirm that infants and children had the highest probability of being rescued regardless of gender.

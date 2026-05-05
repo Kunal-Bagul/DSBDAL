@@ -1,0 +1,141 @@
+
+## preprocessing
+
+!pip install seaborn
+import pandas as pd
+import numpy as np
+
+# Load dataset
+df = pd.read_csv("missingvalue.csv")
+# Preview data
+df
+
+df.shape
+
+df.dtypes
+
+missing_value = ['Na','na']
+df = pd.read_csv('missingvalue.csv',na_values = missing_value)
+df
+
+df.isnull().sum()
+
+df['math score'] = df['math score'].fillna(df['math score'].mean())
+df['reading score'] = df['reading score'].fillna(df['reading score'].mean())
+df['writing score'] = df['writing score'].fillna(df['writing score'].mean())
+df['Placement Score'] = df['Placement Score'].fillna(df['Placement Score'].mean())
+df
+
+
+df.isnull().sum()
+
+## Detect outliers
+
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+ndf = pd.read_csv('outliers.csv')
+ndf.head()
+
+ndf.shape
+
+ndf.dtypes
+
+ndf.isnull().sum()
+
+numeric_cols = ['math score','reading score','writing score','placement score']
+
+
+plt.figure(figsize=(10,6))
+sns.boxplot(data=ndf[numeric_cols])
+plt.title("Box Plot for Outlier detection")
+plt.show()
+
+
+
+## Z-Score
+
+from scipy import stats
+z_scores=np.abs(stats.zscore(ndf[numeric_cols]))
+print(z_scores)
+
+
+outliers = (z_scores > 3)
+print(outliers)
+
+outlier_rows =ndf[(z_scores>3).any(axis=1)]
+print(outlier_rows)
+
+## IQR
+
+for cols in numeric_cols:
+    q1 = ndf[cols].quantile(0.25)
+    q3 = ndf[cols].quantile(0.75)
+    iqr = q3 - q1
+    lower = q1 -1.5 *iqr
+    upper = q3 +1.5 *iqr
+
+    outliers = ndf[(ndf[cols]<lower) | (ndf[cols]> upper)]
+    print("Outliers:")
+    print(outliers[cols])
+
+
+
+## Treat Outliers
+
+**Z-Score**
+
+
+z_score = np.abs(stats.zscore(ndf[numeric_cols]))
+df_clean = ndf[(z_score < 3).all(axis=1)]
+df_clean
+
+
+**IQR**
+
+
+mdf = ndf.copy()
+for cols in numeric_cols:
+    q1 = mdf[cols].quantile(0.25)
+    q3 = mdf[cols].quantile(0.75)
+    iqr = q3-q1
+    low = q1 - 1.5 * iqr
+    up = q3 + 1.5 * iqr
+    mdf[cols] = mdf[cols].clip(lower=low,upper=up)
+    
+    print(mdf[cols])
+
+## Skewness
+
+sns.histplot(ndf['math score'],kde=True)
+plt.title("Student Math Score:")
+plt.show()
+
+
+mdf['log_score'] = np.log10(mdf['math score'])
+sns.histplot(mdf['log_score'],kde=True)
+plt.title("Student Math Score:")
+plt.show()
+
+
+
+## Scaling
+
+!pip install scikit-learn
+
+from sklearn.preprocessing import StandardScaler
+sns.histplot(ndf['reading score'],kde=True)
+plt.title("Reading Score")
+plt.show()
+
+
+scaler = StandardScaler()
+ndf['reading'] = scaler.fit_transform(ndf[['reading score']])
+sns.histplot(ndf['reading'],kde=True)
+plt.title("Reading Score after Scaling")
+plt.show()
+
+
+
+

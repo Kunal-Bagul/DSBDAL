@@ -1,0 +1,86 @@
+import pandas as pd 
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# --- 1. Data Loading ---
+df = pd.read_csv('Social_Network_Ads.csv')
+df
+
+# Check for missing data in the dataset
+df.isnull().sum()
+
+# --- 2. Outlier Visualization ---
+# Use boxplots to check the distribution of Age and EstimatedSalary
+plt.figure(figsize=(10,6))
+sns.boxplot(data=df)
+plt.title("Boxplot for Outlier Detection")
+plt.show()
+
+# Individual boxplots for more detailed feature inspection
+sns.boxplot(data=df, y='Age')
+plt.show()
+
+sns.boxplot(data=df, y='EstimatedSalary')
+plt.show()
+
+# --- 3. Feature Selection & Data Splitting ---
+# X contains the independent variables (Age, Salary); y contains the binary target (Purchased: 0 or 1)
+X = df[['Age','EstimatedSalary']].values
+y = df['Purchased']
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import confusion_matrix
+
+# Split the dataset into 80% training and 20% testing
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# --- 4. Feature Scaling ---
+# Logistic Regression requires scaling because it uses gradient descent or coordinate descent optimization
+Scaler = StandardScaler()
+X_train = Scaler.fit_transform(X_train)
+X_test = Scaler.transform(X_test)
+
+# --- 5. Model Training ---
+# Initialize and train the Logistic Regression classification model
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+# --- 6. Prediction and Performance Evaluation ---
+# Predict the class labels (0 or 1) for the test set
+y_pred = model.predict(X_test)
+
+# Generate a Confusion Matrix to evaluate classification accuracy
+cm = confusion_matrix(y_test, y_pred)
+print("Confusion Matrix:\n", cm)
+
+# Extract True Negatives, False Positives, False Negatives, and True Positives
+TN, FP, FN, TP = cm.ravel()
+print(f"TN: {TN}, FP: {FP}, FN: {FN}, TP: {TP}")
+
+# --- 7. Statistical Metrics Calculation ---
+# Accuracy: Overall correctness of the model
+accuracy = (TP + TN) / (TP + FP + FN + TN)
+# Error Rate: Percentage of incorrect predictions
+error = 1 - accuracy
+# Precision: Accuracy of positive predictions (Avoids False Positives)
+precision = TP / (TP + FP)
+# Recall: Ability to find all positive instances (Avoids False Negatives)
+recall = TP / (TP + FN)
+
+print("Accuracy:", accuracy)
+print("Error Rate:", error)
+print("Precision:", precision)
+print("Recall:", recall)
+
+# --- 8. Predicting on New Data ---
+# Define a new sample (Age=49, Salary=36000)
+new_sample = np.array([[49, 36000]])
+# Always scale the input using the existing Scaler before predicting
+sample_scaled = Scaler.transform(new_sample)
+predict = model.predict(sample_scaled)[0]
+
+# Output: 1 means 'Purchased', 0 means 'Not Purchased'
+print("Prediction for Sample:", predict)

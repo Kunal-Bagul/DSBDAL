@@ -1,0 +1,72 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Print all available built-in datasets in the Seaborn library
+print(sns.get_dataset_names())
+# Load the 'iris' dataset into a DataFrame named 'df'
+df = sns.load_dataset("iris")
+
+# Display the first 5 rows to understand the structure of the flower measurements
+df.head()
+
+# Print the summary of the DataFrame, including non-null counts and memory usage
+df.info()
+
+# Display the data types (float64 for measurements and object for species)
+df.dtypes
+
+# Check for any missing values in the dataset
+df.isnull().sum()
+
+# --- Histogram of Iris Features ---
+# Create histograms for all numerical columns with a specific layout and edge color
+df.hist(figsize=(10, 8), bins=20, edgecolor='black')
+# Add a centered main title to the figure
+plt.suptitle("Histogram of Iris Features", fontsize=14)
+# Adjust the plot layout to prevent overlapping of labels
+plt.tight_layout()
+# Render the histograms
+plt.show()
+
+# Observation:
+# Sepal Length shows a fairly normal distribution.
+# Sepal Width shows more variation and slight skewness.
+# Petal Length shows distinct groups, indicating different species.
+# Petal Width also shows clear separation between values.
+# Petal features are more useful for distinguishing flower types.
+# Sepal features overlap more.
+
+# --- Box Plot: Outlier Detection and Spread ---
+plt.figure(figsize=(10, 6))
+# Create a box plot for all columns except 'species' to visualize data distribution
+sns.boxplot(data=df.drop(columns='species'))
+# Add a title to identify the plot
+plt.title("Box Plot of Iris Features")
+# Render the box plot
+plt.show()
+
+# Observation:
+# Sepal Width has visible outliers.
+# Sepal Length shows moderate spread.
+# Petal Length and Petal Width have compact ranges.
+# Median values differ clearly across features.
+# Sepal Width is the most variable feature.
+# Petal features are more consistent.
+
+# --- Grouped Box Plot: Comparison by Species ---
+plt.figure(figsize=(12, 6))
+# Create a box plot comparing Petal Length across the three different Iris species
+sns.boxplot(x='species', y='petal_length', data=df)
+# Set the title for this specific comparison
+plt.title("Petal Length Distribution by Species")
+# Render the plot
+plt.show()
+
+# Observation:
+# Setosa has the smallest petal length.
+# Versicolor has medium petal length values.
+# Virginica has the largest petal length.
+# There is little overlap between species.
+# Petal Length is a strong feature for species classification.
